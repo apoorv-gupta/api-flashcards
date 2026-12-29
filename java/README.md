@@ -1,5 +1,7 @@
 The program reads the API docs for all the pages listed in the included file and creates an output CSV file.
 
+For `java.util.Arrays`, the deck keeps `int[]` and reference-array overloads and skips the other primitive array variants. This filter applies only to `Arrays`.
+
 You can then create a new Deck in Anki by importing that CSV file. It is recommended to create two Anki cards for each line:
 * With method name, arguments and return value as the question and the rest as answer
 * With method description and runtime complexity as the question and the rest as answers
