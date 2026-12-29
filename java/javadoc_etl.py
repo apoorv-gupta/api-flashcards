@@ -1,6 +1,10 @@
 from bs4 import BeautifulSoup
 import csv
 import os
+import re
+
+
+OTHER_PRIMITIVE_ARRAY = re.compile(r'\b(?:boolean|byte|char|double|float|long|short)\s*\[\s*\]')
 
 
 def extract(f):
@@ -34,6 +38,9 @@ def extract(f):
         if (return_type == 'Modifier and Type'):
             continue
         method = extract_method_signature(methods[i+1])
+        # Keep the int[] and reference-array variants of Arrays algorithms.
+        if class_name == 'Arrays' and OTHER_PRIMITIVE_ARRAY.search(method):
+            continue
         description = methods[i+2].text.strip().replace('\n', ' ')
         method_prompt = class_name + "::" + return_type + " " + method
         method_description = class_name + "::" + description
