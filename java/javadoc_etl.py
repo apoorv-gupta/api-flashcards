@@ -1,3 +1,5 @@
+from urllib.parse import unquote
+
 from bs4 import BeautifulSoup
 import csv
 import os
@@ -16,6 +18,21 @@ def extract(f):
 
     # Extract method information rows
     methods = container.select('.col-first, .col-second, .col-last')
+    details = {section['id']: section for section in soup.select('section.detail[id]')}
+
+    def extract_throws(method_element):
+        # The summary link identifies the specific overload, including array parameters.
+        link = method_element.select_one('a[href^="#"]')
+        detail = details.get(unquote(link['href'][1:])) if link else None
+        throws = detail.find('dt', string='Throws:') if detail else None
+        if not throws:
+            return ''
+        exceptions = []
+        for entry in throws.find_next_siblings():
+            if entry.name != 'dd':
+                break
+            exceptions.append(' '.join(entry.get_text().split()))
+        return ' Throws: ' + ', '.join(exceptions) if exceptions else ''
 
     def extract_method_signature(method_element):
         method_name = method_element.text.strip().replace('\n', ' ')
@@ -36,7 +53,7 @@ def extract(f):
         method = extract_method_signature(methods[i+1])
         description = methods[i+2].text.strip().replace('\n', ' ')
         method_prompt = class_name + "::" + return_type + " " + method
-        method_description = class_name + "::" + description
+        method_description = class_name + "::" + description + extract_throws(methods[i+1])
         cards.append([method_prompt, method_description, class_name])
   else:
     print("No method summary table found in " + class_name)
